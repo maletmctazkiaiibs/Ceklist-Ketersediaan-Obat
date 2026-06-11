@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ceklist Klinik — Ketersediaan Obat & Inventaris</title>
+<style>
+:root {
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --surface2: #f1f3f7;
+  --border: #e2e6ec;
+  --border2: #cdd3dc;
+  --text: #1a1d23;
+  --text2: #5a6070;
+  --text3: #8a93a2;
+  --green: #16a34a;
+  --green-bg: #dcfce7;
+  --green-border: #86efac;
+  --red: #dc2626;
+  --red-bg: #fee2e2;
+  --red-border: #fca5a5;
+  --blue: #2563eb;
+  --blue-bg: #dbeafe;
+  --blue-border: #93c5fd;
+  --amber: #d97706;
+  --amber-bg: #fef3c7;
+  --amber-border: #fcd34d;
+  --purple: #7c3aed;
+  --purple-bg: #ede9fe;
+  --purple-border: #c4b5fd;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d26;
+    --surface2: #22263a;
+    --border: #2c3044;
+    --border2: #3a3f5a;
+    --text: #e8ecf2;
+    --text2: #9aa0b4;
+    --text3: #5c6278;
+    --green: #4ade80;
+    --green-bg: #052e16;
+    --green-border: #166534;
+    --red: #f87171;
+    --red-bg: #450a0a;
+    --red-border: #991b1b;
+    --blue: #60a5fa;
+    --blue-bg: #1e3a5f;
+    --blue-border: #1d4ed8;
+    --amber: #fbbf24;
+    --amber-bg: #451a03;
+    --amber-border: #92400e;
+    --purple: #a78bfa;
+    --purple-bg: #2e1065;
+    --purple-border: #5b21b6;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+/* LAYOUT */
+.app-shell { display: flex; min-height: 100vh; }
+.sidebar { width: 220px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 100; overflow-y: auto; }
+.main { margin-left: 220px; flex: 1; }
+@media (max-width: 700px) {
+  .sidebar { width: 100%; height: auto; position: relative; flex-direction: row; flex-wrap: wrap; border-right: none; border-bottom: 1px solid var(--border); }
+  .main { margin-left: 0; }
+  .nav-group { flex: 1; min-width: 140px; }
+}
+
+/* SIDEBAR */
+.brand { padding: 18px 16px 12px; border-bottom: 1px solid var(--border); }
+.brand h1 { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.3; }
+.brand p { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.nav-group { padding: 10px 8px 4px; }
+.nav-label { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; padding: 0 8px; margin-bottom: 4px; }
+.nav-item { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: var(--radius-sm); cursor: pointer; color: var(--text2); font-size: 13px; transition: all 0.12s; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--surface2); color: var(--text); }
+.nav-item.active { background: var(--blue-bg); color: var(--blue); font-weight: 500; }
+.nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+.sync-status { margin-top: auto; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 11px; }
+.sync-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 5px; background: var(--text3); }
+.sync-dot.ok { background: var(--green); }
+.sync-dot.saving { background: var(--amber); animation: pulse 1s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* HEADER */
+.page-header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.page-header h2 { font-size: 16px; font-weight: 600; }
+.page-header .meta { font-size: 12px; color: var(--text3); }
+.header-actions { display: flex; gap: 8px; align-items: center; }
+input[type="date"] { font-size: 12px; padding: 5px 8px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface2); color: var(--text); cursor: pointer; }
+
+/* BUTTONS */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.12s; }
+.btn:hover { background: var(--surface2); }
+.btn-green { background: var(--green-bg); color: var(--green); border-color: var(--green-border); }
+.btn-green:hover { opacity: 0.85; }
+.btn-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-border); }
+.btn-blue:hover { opacity: 0.85; }
+.btn-red { background: var(--red-bg); color: var(--red); border-color: var(--red-border); }
+
+/* CONTENT */
+.content { padding: 20px 24px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.stat .val { font-size: 26px; font-weight: 600; line-height: 1; }
+.stat .lbl { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.stat.green .val { color: var(--green); }
+.stat.red .val { color: var(--red); }
+.stat.blue .val { color: var(--blue); }
+.stat.amber .val { color: var(--amber); }
+
+/* SECTION TABLE */
+.section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+.section-head { padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 8px; background: var(--surface2); }
+.section-head h3 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.section-badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); }
+.section-body { overflow-x: auto; }
+.section-body.collapsed { display: none; }
+table { width: 100%; border-collapse: collapse; min-width: 500px; }
+thead th { font-size: 11px; font-weight: 600; color: var(--text3); padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); background: var(--surface2); white-space: nowrap; }
+th.c-check, td.c-check { width: 70px; text-align: center; }
+th.c-no { width: 36px; text-align: center; }
+td { padding: 7px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr.checked td { opacity: 0.4; }
+tr.checked td:first-child { opacity: 1; }
+tr.empty-row td input::placeholder { opacity: 0.45; }
+input[type="checkbox"] { width: 17px; height: 17px; cursor: pointer; accent-color: var(--green); }
+.cell-input { width: 100%; font-size: 13px; padding: 3px 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text); }
+.cell-input:hover, .cell-input:focus { border-color: var(--border2); background: var(--surface2); outline: none; }
+.cell-select { width: 100%; font-size: 12px; padding: 3px 6px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text); cursor: pointer; }
+.cell-select:hover, .cell-select:focus { border-color: var(--border2); background: var(--surface2); outline: none; }
+
+/* STATUS BADGES */
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px; font-weight: 500; }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-red { background: var(--red-bg); color: var(--red); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+.badge-blue { background: var(--blue-bg); color: var(--blue); }
+.badge-gray { background: var(--surface2); color: var(--text3); }
+
+/* SUMMARY */
+.summary-card { background: var(--red-bg); border: 1px solid var(--red-border); border-radius: var(--radius); padding: 16px 18px; margin-top: 20px; }
+.summary-card h3 { font-size: 13px; font-weight: 600; color: var(--red); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tag { font-size: 12px; padding: 3px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.copy-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12px; font-family: monospace; white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow-y: auto; color: var(--text2); margin-bottom: 10px; }
+.action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 40px; color: var(--text3); font-size: 13px; }
+
+/* SETUP OVERLAY */
+.setup-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 999; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.setup-card { background: var(--surface); border-radius: 14px; padding: 28px; max-width: 480px; width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+.setup-card h2 { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.setup-card p { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 14px; }
+.setup-card label { font-size: 12px; font-weight: 500; display: block; margin-bottom: 5px; color: var(--text2); }
+.setup-card input { width: 100%; padding: 8px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface2); color: var(--text); font-size: 13px; margin-bottom: 12px; }
+.setup-card input:focus { outline: none; border-color: var(--blue); }
+.step-indicator { display: flex; gap: 6px; margin-bottom: 20px; }
+.step { height: 4px; flex: 1; border-radius: 99px; background: var(--border); }
+.step.active { background: var(--blue); }
+.step.done { background: var(--green); }
+.info-box { background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12px; color: var(--blue); line-height: 1.5; margin-bottom: 14px; }
+.code-block { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-family: monospace; font-size: 11px; color: var(--text); margin-bottom: 10px; word-break: break-all; }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: var(--radius-sm); font-size: 13px; z-index: 9999; opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SETUP OVERLAY -->
+<div class="setup-overlay" id="setup-overlay">
+  <div class="setup-card">
+    <div class="step-indicator">
+      <div class="step active" id="step1"></div>
+      <div class="step" id="step2"></div>
+      <div class="step" id="step3"></div>
+    </div>
+    <div id="setup-step-1">
+      <h2>🏥 Selamat Datang</h2>
+      <p>Aplikasi ini menyimpan data ceklist obat kamu secara otomatis di <strong>Firebase</strong> (cloud gratis dari Google). Data tidak akan hilang dan bisa diakses dari perangkat manapun.</p>
+      <div class="info-box">Kamu butuh akun Google dan Firebase project gratis. Proses setup sekitar 5 menit.</div>
+      <label>Nama Klinik / Apotek</label>
+      <input type="text" id="clinic-name" placeholder="contoh: Klinik Sehat Bersama" value="">
+      <div style="display:flex; gap:8px; justify-content:flex-end">
+        <button class="btn" onclick="skipSetup()">Simpan Lokal Saja</button>
+        <button class="btn btn-blue" onclick="goStep(2)">Lanjut Setup Firebase →</button>
+      </div>
+    </div>
+    <div id="setup-step-2" style="display:none">
+      <h2>🔧 Setup Firebase</h2>
+      <p>Ikuti langkah berikut untuk mendapatkan Firebase Config:</p>
+      <ol style="font-size:12px; color:var(--text2); padding-left:18px; line-height:2; margin-bottom:12px">
+        <li>Buka <a href="https://console.firebase.google.com" target="_blank" style="color:var(--blue)">console.firebase.google.com</a></li>
+        <li>Klik <strong>Add project</strong> → beri nama → Create</li>
+        <li>Klik ikon <strong>Web (&lt;/&gt;)</strong> → Register App</li>
+        <li>Copy nilai <strong>apiKey</strong> dan <strong>projectId</strong></li>
+        <li>Di menu kiri: <strong>Firestore Database → Create → Start in test mode</strong></li>
+      </ol>
+      <label>Firebase API Key</label>
+      <input type="text" id="fb-api-key" placeholder="AIzaSy...">
+      <label>Firebase Project ID</label>
+      <input type="text" id="fb-project-id" placeholder="nama-project-kamu">
+      <div style="display:flex; gap:8px; justify-content:flex-end">
+        <button class="btn" onclick="goStep(1)">← Kembali</button>
+        <button class="btn btn-blue" onclick="goStep(3)">Sambungkan →</button>
+      </div>
+    </div>
+    <div id="setup-step-3" style="display:none">
+      <h2>✅ Siap Digunakan!</h2>
+      <p>Firebase terhubung. Data ceklist akan otomatis tersimpan dan sinkron di semua perangkat yang menggunakan aplikasi ini.</p>
+      <div class="info-box">Bookmark halaman ini di browser untuk akses cepat setiap hari.</div>
+      <p style="font-size:12px; color:var(--text3)">Bagikan link halaman ini ke staff klinik agar bisa mengakses data yang sama secara real-time.</p>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:16px">
+        <button class="btn btn-green" onclick="finishSetup()">Mulai Gunakan →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app-shell">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="brand">
+      <h1 id="brand-name">Ceklist Klinik</h1>
+      <p>Inventaris & Ketersediaan</p>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Pengecekan</div>
+      <button class="nav-item active" onclick="showTab('obat')" id="nav-obat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
+        Ceklist Obat
+      </button>
+      <button class="nav-item" onclick="showTab('bhp')" id="nav-bhp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+        Barang Habis Pakai
+      </button>
+      <button class="nav-item" onclick="showTab('inventaris')" id="nav-inventaris">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        Inventaris Alat
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Pemesanan</div>
+      <button class="nav-item" onclick="showTab('pesan')" id="nav-pesan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        Pesan ke Klinik
+      </button>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">Laporan</div>
+      <button class="nav-item" onclick="showTab('ringkasan')" id="nav-ringkasan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18.4 7.4L7 18.8M7 10v8h8"/></svg>
+        Ringkasan & Ekspor
+      </button>
+    </div>
+    <div class="sync-status">
+      <span class="sync-dot" id="sync-dot"></span>
+      <span id="sync-label" style="color:var(--text3)">Belum terhubung</span>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- HEADER -->
+    <div class="page-header">
+      <div>
+        <h2 id="page-title">Ceklist Ketersediaan Obat</h2>
+        <div class="meta" id="page-meta">Centang obat yang tersedia di klinik hari ini</div>
+      </div>
+      <div class="header-actions">
+        <input type="date" id="tgl-global">
+        <button class="btn" onclick="resetChecks()">↺ Reset Centang</button>
+        <button class="btn btn-blue" id="btn-save" onclick="saveNow()">💾 Simpan</button>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- TAB: CEKLIST OBAT -->
+      <div class="tab-panel active" id="tab-obat">
+        <div class="stats-row">
+          <div class="stat"><div class="val" id="s-total">0</div><div class="lbl">Total Obat</div></div>
+          <div class="stat green"><div class="val" id="s-ada">0</div><div class="lbl">✓ Tersedia</div></div>
+          <div class="stat red"><div class="val" id="s-kurang">0</div><div class="lbl">✗ Perlu Dipesan</div></div>
+          <div class="stat blue"><div class="val" id="s-persen">0%</div><div class="lbl">Ketersediaan</div></div>
+        </div>
+        <div id="obat-sections"></div>
+        <div class="summary-card" id="summary-obat">
+          <h3>⚠️ Daftar Obat Perlu Dipesan</h3>
+          <div class="tag-list" id="missing-tags"></div>
+          <div class="copy-box" id="copy-text-obat"></div>
+          <div class="action-row">
+            <button class="btn btn-red" onclick="copyMissing()">📋 Salin Daftar Pesanan</button>
+            <button class="btn" onclick="sendToPesan()">→ Pindah ke Form Pesan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: BARANG HABIS PAKAI -->
+      <div class="tab-panel" id="tab-bhp">
+        <div class="stats-row">
+          <div class="stat"><div class="val" id="b-total">0</div><div class="lbl">Total Item</div></div>
+          <div class="stat green"><div class="val" id="b-ada">0</div><div class="lbl">✓ Tersedia</div></div>
+          <div class="stat red"><div class="val" id="b-kurang">0</div><div class="lbl">✗ Habis/Kurang</div></div>
+        </div>
+        <div id="bhp-sections"></div>
+      </div>
+
+      <!-- TAB: INVENTARIS ALAT -->
+      <div class="tab-panel" id="tab-inventaris">
+        <div class="stats-row">
+          <div class="stat"><div class="val" id="i-total">0</div><div class="lbl">Total Alat</div></div>
+          <div class="stat green"><div class="val" id="i-baik">0</div><div class="lbl">✓ Kondisi Baik</div></div>
+          <div class="stat amber"><div class="val" id="i-rusak">0</div><div class="lbl">⚠ Perlu Perawatan</div></div>
+          <div class="stat red"><div class="val" id="i-rusak2">0</div><div class="lbl">✗ Rusak/Hilang</div></div>
+        </div>
+        <div id="inv-sections"></div>
+      </div>
+
+      <!-- TAB: PESAN KE KLINIK -->
+      <div class="tab-panel" id="tab-pesan">
+        <div class="section-card">
+          <div class="section-head">
+            <h3>📋 Form Permintaan ke Bagian Pengadaan Klinik</h3>
+          </div>
+          <div class="section-body" style="padding:16px">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px">
+              <div>
+                <label style="font-size:12px; color:var(--text2); display:block; margin-bottom:4px">Nama Pemohon</label>
+                <input class="cell-input" style="border:1px solid var(--border2); border-radius:var(--radius-sm); padding:6px 10px;" id="pf-pemohon" placeholder="nama staff">
+              </div>
+              <div>
+                <label style="font-size:12px; color:var(--text2); display:block; margin-bottom:4px">Tanggal Dibutuhkan</label>
+                <input type="date" id="pf-tgl-butuh" style="width:100%; padding:6px 10px; border:1px solid var(--border2); border-radius:var(--radius-sm); background:var(--surface2); color:var(--text); font-size:13px;">
+              </div>
+              <div>
+                <label style="font-size:12px; color:var(--text2); display:block; margin-bottom:4px">Prioritas</label>
+                <select class="cell-select" style="border:1px solid var(--border2); border-radius:var(--radius-sm); padding:6px 10px;" id="pf-prioritas">
+                  <option>Normal</option>
+                  <option>Segera</option>
+                  <option>Urgent</option>
+                </select>
+              </div>
+              <div>
+                <label style="font-size:12px; color:var(--text2); display:block; margin-bottom:4px">Catatan Tambahan</label>
+                <input class="cell-input" style="border:1px solid var(--border2); border-radius:var(--radius-sm); padding:6px 10px;" id="pf-catatan" placeholder="opsional">
+              </div>
+            </div>
+            <table>
+              <thead><tr>
+                <th class="c-no">No</th>
+                <th>Nama Barang / Obat</th>
+                <th style="width:120px">Jumlah</th>
+                <th style="width:100px">Satuan</th>
+                <th style="width:120px">Kategori</th>
+                <th style="width:80px">Aksi</th>
+              </tr></thead>
+              <tbody id="pesan-tbody"></tbody>
+            </table>
+            <div style="margin-top:10px; display:flex; gap:8px">
+              <button class="btn btn-blue" onclick="addPesanRow()">+ Tambah Baris</button>
+              <button class="btn btn-green" onclick="submitPesan()">📤 Kirim Permintaan</button>
+              <button class="btn" onclick="exportPesan()">📄 Ekspor PDF/Teks</button>
+            </div>
+          </div>
+        </div>
+        <div class="section-card" style="margin-top:16px">
+          <div class="section-head"><h3>📜 Riwayat Permintaan</h3></div>
+          <div class="section-body" id="pesan-history" style="padding:14px; font-size:13px; color:var(--text2)">
+            Belum ada permintaan.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: RINGKASAN -->
+      <div class="tab-panel" id="tab-ringkasan">
+        <div class="section-card">
+          <div class="section-head"><h3>📊 Ringkasan Hari Ini</h3></div>
+          <div class="section-body" style="padding:16px">
+            <div class="stats-row" style="margin-bottom:0" id="ringkasan-stats"></div>
+          </div>
+        </div>
+        <div class="section-card" style="margin-top:14px">
+          <div class="section-head"><h3>📋 Teks Laporan Lengkap</h3></div>
+          <div class="section-body" style="padding:14px">
+            <div class="copy-box" id="laporan-full" style="max-height:300px"></div>
+            <div class="action-row" style="margin-top:10px">
+              <button class="btn btn-blue" onclick="copyLaporan()">📋 Salin Laporan</button>
+              <button class="btn" onclick="printLaporan()">🖨️ Cetak</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+window._firebaseReady = false;
+window._db = null;
+window._clinicId = null;
+
+window.initFirebase = function(apiKey, projectId, clinicName) {
+  try {
+    const app = initializeApp({ apiKey, projectId, authDomain: `${projectId}.firebaseapp.com` });
+    window._db = getFirestore(app);
+    window._clinicId = clinicName.replace(/\s+/g, '-').toLowerCase() || 'klinik-default';
+    window._firebaseReady = true;
+    setSyncStatus('ok', 'Terhubung ke cloud');
+    window.loadFromCloud();
+    return true;
+  } catch(e) {
+    console.error(e);
+    return false;
+  }
+};
+
+window.loadFromCloud = async function() {
+  if (!window._firebaseReady) return;
+  setSyncStatus('saving', 'Memuat data...');
+  try {
+    const ref = doc(window._db, 'klinik', window._clinicId);
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const data = snap.data();
+      if (data.checks) Object.assign(window._checks, data.checks);
+      if (data.bhpChecks) Object.assign(window._bhpChecks, data.bhpChecks);
+      if (data.invStatus) Object.assign(window._invStatus, data.invStatus);
+      if (data.pesanList) window._pesanList = data.pesanList;
+      window.renderAll();
+    }
+    setSyncStatus('ok', 'Data dimuat');
+  } catch(e) {
+    setSyncStatus('', 'Gagal memuat');
+  }
+};
+
+window.saveToCloud = async function() {
+  if (!window._firebaseReady) {
+    window.saveLocal();
+    return;
+  }
+  setSyncStatus('saving', 'Menyimpan...');
+  try {
+    const ref = doc(window._db, 'klinik', window._clinicId);
+    await setDoc(ref, {
+      checks: window._checks,
+      bhpChecks: window._bhpChecks,
+      invStatus: window._invStatus,
+      pesanList: window._pesanList,
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+    setSyncStatus('ok', 'Tersimpan ' + new Date().toLocaleTimeString('id'));
+  } catch(e) {
+    setSyncStatus('', 'Gagal simpan');
+    window.saveLocal();
+  }
+};
+
+window._saveTimeout = null;
+window.autoSave = function() {
+  clearTimeout(window._saveTimeout);
+  window._saveTimeout = setTimeout(() => window.saveToCloud(), 1500);
+};
+</script>
+
+<script>
+// ---- DATA MODEL ----
+const TODAY = new Date().toISOString().split('T')[0];
+document.getElementById('tgl-global').value = TODAY;
+
+// State
+window._checks = {};
+window._bhpChecks = {};
+window._invStatus = {};
+window._pesanList = [];
+
+// ---- MASTER DATA ----
+const OBAT_DATA = [
+  { title: "Obat Nyeri & Demam", rows: [
+    "Paracetamol 500 mg", "Paracetamol 600 mg", "Paracetamol 650 mg",
+    "Ibuprofen", "Asam Mefenamat", "Natrium Diclofenak tablet",
+    "Natrium Diclofenak salep/zalf", "Meloxicam", "Omegesic",
+    "Feminax", "Sumagesic", "Counterpain / Hot and Cream",
+    "","","","",""
+  ]},
+  { title: "Antibiotik", rows: [
+    "Amoxicillin", "Cefadroxil", "Cefixime", "Ciprofloxacin",
+    "Erythromycin", "Cotrimoxazole", "Metronidazole",
+    "Erlamycetin tetes mata", "Gentamicin salep",
+    "Cendoxytrol tetes mata/salep", "Acyclovir / Acyclovir salep",
+    "Burnazin (Silver Sulfadiazine)","","","","",""
+  ]},
+  { title: "Obat Saluran Cerna", rows: [
+    "Antasida (Bufantacid)", "Ranitidine", "Omeprazole", "Lansoprazole",
+    "Domperidone", "Metoclopramide", "Ondansetron",
+    "Attapulgite", "Loperamide HCl", "Oralit", "Dulcolax",
+    "Spasminal", "Sufratul (Sukralfat)", "Antimo", "Trianta",
+    "","","","",""
+  ]},
+  { title: "Batuk, Pilek & Flu", rows: [
+    "Demacolin", "Flucadex", "Molexflu", "Grantusif", "Paratusin",
+    "Calortusin", "Vosea", "Ambroxol", "Gliceryl Guaicolat",
+    "Flutrop", "Quantidex", "Tremenza",
+    "CTM (Chlorpheniramine maleate)", "Cetirizine / Loratadine",
+    "Degirol tablet hisap", "Salbutamol 2mg/4mg",
+    "Betahistin", "Vesperum","","","","",""
+  ]},
+  { title: "Vitamin & Suplemen", rows: [
+    "Vitamin C 25mg / 500mg", "Caviplex / Caviplex CDEZ",
+    "Beneuron", "Neurodex", "Vitamin B Complex",
+    "Hufabion", "Sangobion", "Fe Tablet", "Zinc",
+    "Kalsium Tablet", "Vitamin D", "Biomega",
+    "Antangin", "Mollagit","","","","",""
+  ]},
+  { title: "Salep / Topikal & Kulit", rows: [
+    "Betamethasone Salep", "Hydrocortison Salep",
+    "Dexosimetasone", "Mometasone Furoate Salep",
+    "Ketoconazole Salep / Tab", "Miconazole Salep",
+    "Bufacomb Salep", "Cendoxytrol Salep / Tetes Mata",
+    "Erytromicin Salep", "Erlamycetin tetes mata",
+    "","","","",""
+  ]}
+];
+
+const BHP_DATA = [
+  { title: "Alat Suntik & Infus", rows: [
+    "Spuit 1 cc", "Spuit 3 cc", "Spuit 5 cc", "Spuit 10 cc",
+    "Infus Set Dewasa", "Infus Set Anak", "Abbocath No. 18",
+    "Abbocath No. 20", "Abbocath No. 22", "Abbocath No. 24",
+    "Blood Set / Transfusi Set","","","",""
+  ]},
+  { title: "Luka & Perawatan", rows: [
+    "Kasa Steril 4x4", "Kasa Roll", "Plester / Hansaplast",
+    "Perban Elastis 5cm", "Perban Elastis 10cm",
+    "Micropore / Hypafix", "Betadine 30ml", "Alkohol 70% 100ml",
+    "Cairan NaCl 0.9% 500ml", "Cairan RL 500ml",
+    "Sarung Tangan Non-steril (M)", "Sarung Tangan Non-steril (L)",
+    "Sarung Tangan Steril No. 7", "Sarung Tangan Steril No. 7.5",
+    "Masker Medis","","","","",""
+  ]},
+  { title: "Alat Diagnostik Habis Pakai", rows: [
+    "Strip Gula Darah", "Strip Asam Urat", "Strip Kolesterol",
+    "Test Pack Kehamilan", "Test Antigen Rapid",
+    "Lancet / Jarum Lancet", "Kapas Alkohol","","","",""
+  ]},
+  { title: "Alat Tulis & Administrasi", rows: [
+    "Resep Dokter", "Kartu Pasien", "Map Rekam Medis",
+    "Label Obat", "Plastik Obat Kecil", "Plastik Obat Sedang",
+    "Kantong Plastik Merah (B3)", "Spidol Permanen","","",""
+  ]}
+];
+
+const INV_DATA = [
+  { title: "Alat Diagnostik Utama", rows: [
+    "Tensimeter Digital", "Stetoskop", "Termometer Digital",
+    "Pulse Oximeter", "Timbangan BB Dewasa",
+    "Timbangan BB Bayi", "Pengukur Tinggi Badan",
+    "Glukometer / Alat Gula Darah",
+    "Lampu Senter Pemeriksaan","",""
+  ]},
+  { title: "Alat Tindakan", rows: [
+    "Pinset Anatomis", "Pinset Cirurgis",
+    "Gunting Bedah", "Klem / Forcep",
+    "Neerbeken / Nierbekken",
+    "Bak Instrumen Kecil", "Bak Instrumen Besar",
+    "Otoskop / Pen Light","",""
+  ]},
+  { title: "Alat Penunjang", rows: [
+    "Sterilisator / Autoclave", "Kulkas Vaksin",
+    "Timbangan Analitik", "Lemari Obat",
+    "Lemari Narkotika (terkunci)",
+    "Tabung Oksigen", "Regulator Oksigen",
+    "Ambu Bag","",""
+  ]}
+];
+
+// ---- RENDER OBAT ----
+function renderObatSections() {
+  const cont = document.getElementById('obat-sections');
+  cont.innerHTML = '';
+  OBAT_DATA.forEach((sec, si) => {
+    const div = document.createElement('div');
+    div.className = 'section-card';
+    div.innerHTML = `
+      <div class="section-head" onclick="toggleSec('obat-body-${si}')">
+        <h3>💊 ${sec.title}
+          <span class="section-badge" id="obat-badge-${si}">0/0</span>
+        </h3>
+        <span style="font-size:12px; color:var(--text3)">▾</span>
+      </div>
+      <div class="section-body" id="obat-body-${si}">
+        <table>
+          <thead><tr>
+            <th class="c-check">Tersedia</th>
+            <th>Nama Obat</th>
+            <th style="width:28%">Merk / Generik</th>
+            <th style="width:20%">Catatan</th>
+          </tr></thead>
+          <tbody id="obat-tbody-${si}"></tbody>
+        </table>
+      </div>`;
+    cont.appendChild(div);
+
+    const tbody = document.getElementById(`obat-tbody-${si}`);
+    sec.rows.forEach((r, ri) => {
+      const id = `o_${si}_${ri}`;
+      if (!window._checks[id]) window._checks[id] = { checked: false, nama: r, merk: '', note: '' };
+      else if (r && !window._checks[id].nama) window._checks[id].nama = r;
+      const tr = document.createElement('tr');
+      tr.id = `tr_${id}`;
+      if (!r) tr.className = 'empty-row';
+      if (window._checks[id].checked) tr.classList.add('checked');
+      tr.innerHTML = `
+        <td class="c-check"><input type="checkbox" ${window._checks[id].checked?'checked':''} onchange="toggleObat('${id}',${si})"></td>
+        <td><input class="cell-input" value="${window._checks[id].nama||''}" placeholder="Nama obat..." oninput="updateObat('${id}','nama',this.value,${si})"></td>
+        <td><input class="cell-input" value="${window._checks[id].merk||''}" placeholder="Merk..." oninput="updateObat('${id}','merk',this.value,${si})"></td>
+        <td><input class="cell-input" value="${window._checks[id].note||''}" placeholder="Catatan..." oninput="updateObat('${id}','note',this.value,${si})"></td>`;
+      tbody.appendChild(tr);
+    });
+    updateObatBadge(si);
+  });
+  updateObatStats();
+  updateSummaryObat();
+}
+
+function toggleObat(id, si) {
+  window._checks[id].checked = document.querySelector(`#tr_${id} input[type=checkbox]`).checked;
+  const tr = document.getElementById(`tr_${id}`);
+  tr.classList.toggle('checked', window._checks[id].checked);
+  updateObatBadge(si);
+  updateObatStats();
+  updateSummaryObat();
+  window.autoSave();
+}
+
+function updateObat(id, field, val, si) {
+  window._checks[id][field] = val;
+  updateObatBadge(si);
+  updateSummaryObat();
+  window.autoSave();
+}
+
+function updateObatBadge(si) {
+  const sec = OBAT_DATA[si];
+  let tot = 0, chk = 0;
+  sec.rows.forEach((_, ri) => {
+    const id = `o_${si}_${ri}`;
+    if (window._checks[id]?.nama?.trim()) { tot++; if (window._checks[id].checked) chk++; }
+  });
+  document.getElementById(`obat-badge-${si}`).textContent = `${chk}/${tot}`;
+}
+
+function updateObatStats() {
+  let tot = 0, ada = 0;
+  Object.values(window._checks).forEach(c => {
+    if (c.nama?.trim()) { tot++; if (c.checked) ada++; }
+  });
+  document.getElementById('s-total').textContent = tot;
+  document.getElementById('s-ada').textContent = ada;
+  document.getElementById('s-kurang').textContent = tot - ada;
+  document.getElementById('s-persen').textContent = tot ? Math.round(ada/tot*100)+'%' : '0%';
+}
+
+function updateSummaryObat() {
+  const missing = Object.values(window._checks).filter(c => c.nama?.trim() && !c.checked).map(c => c.nama);
+  const tl = document.getElementById('missing-tags');
+  const ct = document.getElementById('copy-text-obat');
+  tl.innerHTML = '';
+  if (!missing.length) { ct.textContent = '✓ Semua obat tersedia!'; return; }
+  missing.forEach(n => { const li = document.createElement('div'); li.className = 'tag'; li.textContent = n; tl.appendChild(li); });
+  const tgl = document.getElementById('tgl-global').value || TODAY;
+  ct.textContent = `Daftar Obat Perlu Dipesan (${tgl}):\n` + missing.map((n,i) => `${i+1}. ${n}`).join('\n');
+}
+
+// ---- RENDER BHP ----
+function renderBhpSections() {
+  const cont = document.getElementById('bhp-sections');
+  cont.innerHTML = '';
+  BHP_DATA.forEach((sec, si) => {
+    const div = document.createElement('div');
+    div.className = 'section-card';
+    div.innerHTML = `
+      <div class="section-head" onclick="toggleSec('bhp-body-${si}')">
+        <h3>📦 ${sec.title}
+          <span class="section-badge" id="bhp-badge-${si}">0/0</span>
+        </h3>
+        <span style="font-size:12px; color:var(--text3)">▾</span>
+      </div>
+      <div class="section-body" id="bhp-body-${si}">
+        <table>
+          <thead><tr>
+            <th class="c-check">Tersedia</th>
+            <th>Nama Barang</th>
+            <th style="width:22%">Stok / Qty</th>
+            <th style="width:22%">Kondisi / Catatan</th>
+          </tr></thead>
+          <tbody id="bhp-tbody-${si}"></tbody>
+        </table>
+      </div>`;
+    cont.appendChild(div);
+    const tbody = document.getElementById(`bhp-tbody-${si}`);
+    sec.rows.forEach((r, ri) => {
+      const id = `b_${si}_${ri}`;
+      if (!window._bhpChecks[id]) window._bhpChecks[id] = { checked: false, nama: r, stok: '', note: '' };
+      else if (r && !window._bhpChecks[id].nama) window._bhpChecks[id].nama = r;
+      const tr = document.createElement('tr');
+      tr.id = `trb_${id}`;
+      if (!r) tr.className = 'empty-row';
+      if (window._bhpChecks[id].checked) tr.classList.add('checked');
+      tr.innerHTML = `
+        <td class="c-check"><input type="checkbox" ${window._bhpChecks[id].checked?'checked':''} onchange="toggleBhp('${id}',${si})"></td>
+        <td><input class="cell-input" value="${window._bhpChecks[id].nama||''}" placeholder="Nama barang..." oninput="updateBhp('${id}','nama',this.value,${si})"></td>
+        <td><input class="cell-input" value="${window._bhpChecks[id].stok||''}" placeholder="mis: 3 boks" oninput="updateBhp('${id}','stok',this.value,${si})"></td>
+        <td><input class="cell-input" value="${window._bhpChecks[id].note||''}" placeholder="Catatan..." oninput="updateBhp('${id}','note',this.value,${si})"></td>`;
+      tbody.appendChild(tr);
+    });
+    updateBhpBadge(si);
+  });
+  updateBhpStats();
+}
+
+function toggleBhp(id, si) {
+  window._bhpChecks[id].checked = document.querySelector(`#trb_${id} input[type=checkbox]`).checked;
+  document.getElementById(`trb_${id}`).classList.toggle('checked', window._bhpChecks[id].checked);
+  updateBhpBadge(si); updateBhpStats(); window.autoSave();
+}
+function updateBhp(id, field, val, si) {
+  window._bhpChecks[id][field] = val;
+  updateBhpBadge(si); window.autoSave();
+}
+function updateBhpBadge(si) {
+  let tot = 0, chk = 0;
+  BHP_DATA[si].rows.forEach((_, ri) => {
+    const id = `b_${si}_${ri}`;
+    if (window._bhpChecks[id]?.nama?.trim()) { tot++; if (window._bhpChecks[id].checked) chk++; }
+  });
+  document.getElementById(`bhp-badge-${si}`).textContent = `${chk}/${tot}`;
+}
+function updateBhpStats() {
+  let tot = 0, ada = 0;
+  Object.values(window._bhpChecks).forEach(c => {
+    if (c.nama?.trim()) { tot++; if (c.checked) ada++; }
+  });
+  document.getElementById('b-total').textContent = tot;
+  document.getElementById('b-ada').textContent = ada;
+  document.getElementById('b-kurang').textContent = tot - ada;
+}
+
+// ---- RENDER INVENTARIS ----
+const INV_STATUS_OPTS = ['Baik','Perlu Perawatan','Rusak','Hilang'];
+function renderInvSections() {
+  const cont = document.getElementById('inv-sections');
+  cont.innerHTML = '';
+  INV_DATA.forEach((sec, si) => {
+    const div = document.createElement('div');
+    div.className = 'section-card';
+    div.innerHTML = `
+      <div class="section-head" onclick="toggleSec('inv-body-${si}')">
+        <h3>🔧 ${sec.title}
+          <span class="section-badge" id="inv-badge-${si}">0/0</span>
+        </h3>
+        <span style="font-size:12px; color:var(--text3)">▾</span>
+      </div>
+      <div class="section-body" id="inv-body-${si}">
+        <table>
+          <thead><tr>
+            <th class="c-check">Cek</th>
+            <th>Nama Alat</th>
+            <th style="width:24%">Kondisi</th>
+            <th style="width:20%">Lokasi</th>
+            <th style="width:20%">Catatan</th>
+          </tr></thead>
+          <tbody id="inv-tbody-${si}"></tbody>
+        </table>
+      </div>`;
+    cont.appendChild(div);
+    const tbody = document.getElementById(`inv-tbody-${si}`);
+    sec.rows.forEach((r, ri) => {
+      const id = `i_${si}_${ri}`;
+      if (!window._invStatus[id]) window._invStatus[id] = { checked: false, nama: r, kondisi: 'Baik', lokasi: '', note: '' };
+      else if (r && !window._invStatus[id].nama) window._invStatus[id].nama = r;
+      const s = window._invStatus[id];
+      const tr = document.createElement('tr');
+      tr.id = `tri_${id}`;
+      if (!r) tr.className = 'empty-row';
+      if (s.checked) tr.classList.add('checked');
+      const selOpts = INV_STATUS_OPTS.map(o => `<option${o===s.kondisi?' selected':''}>${o}</option>`).join('');
+      tr.innerHTML = `
+        <td class="c-check"><input type="checkbox" ${s.checked?'checked':''} onchange="toggleInv('${id}',${si})"></td>
+        <td><input class="cell-input" value="${s.nama||''}" placeholder="Nama alat..." oninput="updateInv('${id}','nama',this.value,${si})"></td>
+        <td><select class="cell-select" onchange="updateInv('${id}','kondisi',this.value,${si})">${selOpts}</select></td>
+        <td><input class="cell-input" value="${s.lokasi||''}" placeholder="Ruang..." oninput="updateInv('${id}','lokasi',this.value,${si})"></td>
+        <td><input class="cell-input" value="${s.note||''}" placeholder="Catatan..." oninput="updateInv('${id}','note',this.value,${si})"></td>`;
+      tbody.appendChild(tr);
+    });
+    updateInvBadge(si);
+  });
+  updateInvStats();
+}
+
+function toggleInv(id, si) {
+  window._invStatus[id].checked = document.querySelector(`#tri_${id} input[type=checkbox]`).checked;
+  document.getElementById(`tri_${id}`).classList.toggle('checked', window._invStatus[id].checked);
+  updateInvBadge(si); updateInvStats(); window.autoSave();
+}
+function updateInv(id, field, val, si) {
+  window._invStatus[id][field] = val;
+  if (field === 'kondisi') updateInvStats();
+  updateInvBadge(si); window.autoSave();
+}
+function updateInvBadge(si) {
+  let tot = 0, chk = 0;
+  INV_DATA[si].rows.forEach((_, ri) => {
+    const id = `i_${si}_${ri}`;
+    if (window._invStatus[id]?.nama?.trim()) { tot++; if (window._invStatus[id].checked) chk++; }
+  });
+  document.getElementById(`inv-badge-${si}`).textContent = `${chk}/${tot}`;
+}
+function updateInvStats() {
+  let tot = 0, baik = 0, rawat = 0, rusak = 0;
+  Object.values(window._invStatus).forEach(c => {
+    if (c.nama?.trim()) {
+      tot++;
+      if (c.kondisi === 'Baik') baik++;
+      else if (c.kondisi === 'Perlu Perawatan') rawat++;
+      else rusak++;
+    }
+  });
+  document.getElementById('i-total').textContent = tot;
+  document.getElementById('i-baik').textContent = baik;
+  document.getElementById('i-rusak').textContent = rawat;
+  document.getElementById('i-rusak2').textContent = rusak;
+}
+
+// ---- PESAN ----
+let _pesanRowCount = 0;
+function initPesanForm() {
+  document.getElementById('pf-tgl-butuh').value = TODAY;
+  const tbody = document.getElementById('pesan-tbody');
+  tbody.innerHTML = '';
+  _pesanRowCount = 0;
+  addPesanRow();
+}
+
+function addPesanRow() {
+  const tbody = document.getElementById('pesan-tbody');
+  _pesanRowCount++;
+  const tr = document.createElement('tr');
+  tr.id = `pr_${_pesanRowCount}`;
+  tr.innerHTML = `
+    <td class="c-no" style="text-align:center;color:var(--text3)">${_pesanRowCount}</td>
+    <td><input class="cell-input" placeholder="Nama obat/barang..."></td>
+    <td><input class="cell-input" type="number" min="1" placeholder="1"></td>
+    <td><input class="cell-input" placeholder="tablet/boks/pcs..."></td>
+    <td><select class="cell-select">
+      <option>Obat</option><option>BHP</option><option>Alat</option><option>Lain-lain</option>
+    </select></td>
+    <td style="text-align:center"><button class="btn btn-red" style="padding:3px 8px;font-size:11px" onclick="this.closest('tr').remove()">✕</button></td>`;
+  tbody.appendChild(tr);
+}
+
+function submitPesan() {
+  const rows = [];
+  document.querySelectorAll('#pesan-tbody tr').forEach(tr => {
+    const inputs = tr.querySelectorAll('input, select');
+    const nama = inputs[0]?.value?.trim();
+    if (nama) rows.push({ nama, jumlah: inputs[1]?.value||'1', satuan: inputs[2]?.value||'-', kategori: inputs[3]?.value||'Obat' });
+  });
+  if (!rows.length) { showToast('Tambahkan barang terlebih dahulu'); return; }
+  const entry = {
+    id: Date.now(),
+    tgl: document.getElementById('tgl-global').value,
+    tglButuh: document.getElementById('pf-tgl-butuh').value,
+    pemohon: document.getElementById('pf-pemohon').value || 'Staff',
+    prioritas: document.getElementById('pf-prioritas').value,
+    catatan: document.getElementById('pf-catatan').value,
+    items: rows,
+    status: 'Menunggu'
+  };
+  window._pesanList.unshift(entry);
+  renderPesanHistory();
+  initPesanForm();
+  showToast('✓ Permintaan terkirim!');
+  window.autoSave();
+}
+
+function renderPesanHistory() {
+  const cont = document.getElementById('pesan-history');
+  if (!window._pesanList.length) { cont.innerHTML = '<p style="color:var(--text3)">Belum ada permintaan.</p>'; return; }
+  cont.innerHTML = '';
+  window._pesanList.forEach(entry => {
+    const prioColor = entry.prioritas === 'Urgent' ? 'badge-red' : entry.prioritas === 'Segera' ? 'badge-amber' : 'badge-blue';
+    const stColor = entry.status === 'Selesai' ? 'badge-green' : 'badge-gray';
+    const div = document.createElement('div');
+    div.style.cssText = 'border:1px solid var(--border); border-radius:var(--radius); padding:12px 14px; margin-bottom:10px;';
+    div.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px">
+        <div style="font-size:13px; font-weight:500">${entry.tgl} — ${entry.pemohon}</div>
+        <div style="display:flex;gap:6px">
+          <span class="badge ${prioColor}">${entry.prioritas}</span>
+          <span class="badge ${stColor}">${entry.status}</span>
+          <button class="btn" style="padding:2px 8px;font-size:11px" onclick="toggleStatus(${entry.id})">Ubah Status</button>
+          <button class="btn btn-red" style="padding:2px 8px;font-size:11px" onclick="deletePesan(${entry.id})">✕</button>
+        </div>
+      </div>
+      <div style="font-size:12px; color:var(--text2); margin-bottom:6px">Dibutuhkan: ${entry.tglButuh} ${entry.catatan ? '| '+entry.catatan : ''}</div>
+      <table style="min-width:auto; font-size:12px"><thead><tr>
+        <th style="padding:4px 8px">Nama Barang</th>
+        <th style="padding:4px 8px;width:60px">Jumlah</th>
+        <th style="padding:4px 8px;width:70px">Satuan</th>
+        <th style="padding:4px 8px;width:80px">Kategori</th>
+      </tr></thead><tbody>
+        ${entry.items.map(it => `<tr><td style="padding:4px 8px">${it.nama}</td><td style="padding:4px 8px;text-align:center">${it.jumlah}</td><td style="padding:4px 8px">${it.satuan}</td><td style="padding:4px 8px">${it.kategori}</td></tr>`).join('')}
+      </tbody></table>`;
+    cont.appendChild(div);
+  });
+}
+
+function toggleStatus(id) {
+  const e = window._pesanList.find(x => x.id === id);
+  if (!e) return;
+  const opts = ['Menunggu','Diproses','Selesai','Ditolak'];
+  const i = opts.indexOf(e.status);
+  e.status = opts[(i+1) % opts.length];
+  renderPesanHistory();
+  window.autoSave();
+}
+
+function deletePesan(id) {
+  window._pesanList = window._pesanList.filter(x => x.id !== id);
+  renderPesanHistory();
+  window.autoSave();
+}
+
+function exportPesan() {
+  const tbody = document.getElementById('pesan-tbody');
+  const rows = [];
+  tbody.querySelectorAll('tr').forEach(tr => {
+    const ins = tr.querySelectorAll('input, select');
+    const nama = ins[0]?.value?.trim();
+    if (nama) rows.push(`- ${nama} (${ins[1]?.value||1} ${ins[2]?.value||'pcs'}) [${ins[3]?.value||'Obat'}]`);
+  });
+  const tgl = document.getElementById('tgl-global').value;
+  const txt = `PERMINTAAN PENGADAAN KLINIK\nTanggal: ${tgl}\nDimohon oleh: ${document.getElementById('pf-pemohon').value||'Staff'}\nPrioritas: ${document.getElementById('pf-prioritas').value}\n\nDaftar Barang:\n${rows.join('\n')}\n\nCatatan: ${document.getElementById('pf-catatan').value||'-'}`;
+  navigator.clipboard.writeText(txt).then(() => showToast('✓ Teks permintaan tersalin!'));
+}
+
+function sendToPesan() {
+  const missing = Object.values(window._checks).filter(c => c.nama?.trim() && !c.checked).map(c => c.nama);
+  showTab('pesan');
+  const tbody = document.getElementById('pesan-tbody');
+  tbody.innerHTML = '';
+  _pesanRowCount = 0;
+  if (!missing.length) { addPesanRow(); return; }
+  missing.forEach(nama => {
+    addPesanRow();
+    const last = tbody.lastElementChild;
+    last.querySelectorAll('input')[0].value = nama;
+  });
+}
+
+// ---- RINGKASAN ----
+function renderRingkasan() {
+  const tgl = document.getElementById('tgl-global').value || TODAY;
+  let obatTot = 0, obatAda = 0;
+  Object.values(window._checks).forEach(c => { if(c.nama?.trim()){obatTot++;if(c.checked)obatAda++;} });
+  let bhpTot = 0, bhpAda = 0;
+  Object.values(window._bhpChecks).forEach(c => { if(c.nama?.trim()){bhpTot++;if(c.checked)bhpAda++;} });
+  let invTot = 0, invBaik = 0;
+  Object.values(window._invStatus).forEach(c => { if(c.nama?.trim()){invTot++;if(c.kondisi==='Baik')invBaik++;} });
+
+  document.getElementById('ringkasan-stats').innerHTML = `
+    <div class="stat"><div class="val">${tgl}</div><div class="lbl">Tanggal Pengecekan</div></div>
+    <div class="stat ${obatAda===obatTot?'green':'amber'}"><div class="val">${obatAda}/${obatTot}</div><div class="lbl">Obat Tersedia</div></div>
+    <div class="stat ${bhpAda===bhpTot?'green':'amber'}"><div class="val">${bhpAda}/${bhpTot}</div><div class="lbl">BHP Tersedia</div></div>
+    <div class="stat ${invBaik===invTot?'green':'amber'}"><div class="val">${invBaik}/${invTot}</div><div class="lbl">Alat Kondisi Baik</div></div>`;
+
+  const missingObat = Object.values(window._checks).filter(c => c.nama?.trim() && !c.checked).map(c => c.nama);
+  const missingBhp = Object.values(window._bhpChecks).filter(c => c.nama?.trim() && !c.checked).map(c => c.nama);
+  const rusak = Object.values(window._invStatus).filter(c => c.nama?.trim() && c.kondisi !== 'Baik').map(c => `${c.nama} (${c.kondisi})`);
+
+  let lap = `LAPORAN CEKLIST KLINIK — ${tgl}\n${'='.repeat(40)}\n\n`;
+  lap += `OBAT: ${obatAda}/${obatTot} tersedia\n`;
+  if (missingObat.length) lap += `Perlu dipesan:\n${missingObat.map((n,i)=>`  ${i+1}. ${n}`).join('\n')}\n`;
+  lap += `\nBHP: ${bhpAda}/${bhpTot} tersedia\n`;
+  if (missingBhp.length) lap += `Perlu dipesan:\n${missingBhp.map((n,i)=>`  ${i+1}. ${n}`).join('\n')}\n`;
+  lap += `\nALAT: ${invBaik}/${invTot} kondisi baik\n`;
+  if (rusak.length) lap += `Perlu perhatian:\n${rusak.map((n,i)=>`  ${i+1}. ${n}`).join('\n')}\n`;
+  lap += `\nDibuat: ${new Date().toLocaleString('id-ID')}`;
+  document.getElementById('laporan-full').textContent = lap;
+}
+
+function copyLaporan() {
+  navigator.clipboard.writeText(document.getElementById('laporan-full').textContent).then(() => showToast('✓ Laporan tersalin!'));
+}
+function printLaporan() {
+  const win = window.open('','_blank');
+  win.document.write(`<pre style="font-family:monospace;font-size:13px;padding:20px">${document.getElementById('laporan-full').textContent}</pre>`);
+  win.print();
+}
+
+// ---- UTILS ----
+function toggleSec(id) {
+  const b = document.getElementById(id);
+  if (b) b.classList.toggle('collapsed');
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  document.getElementById(`nav-${name}`)?.classList.add('active');
+  const titles = { obat: 'Ceklist Ketersediaan Obat', bhp: 'Barang Habis Pakai', inventaris: 'Inventaris Alat', pesan: 'Pesan ke Bagian Klinik', ringkasan: 'Ringkasan & Laporan' };
+  document.getElementById('page-title').textContent = titles[name] || '';
+  if (name === 'ringkasan') renderRingkasan();
+}
+
+function copyMissing() {
+  const txt = document.getElementById('copy-text-obat').textContent;
+  navigator.clipboard.writeText(txt).then(() => showToast('✓ Daftar tersalin!'));
+}
+
+function resetChecks() {
+  if (!confirm('Reset semua centang hari ini?')) return;
+  Object.keys(window._checks).forEach(id => {
+    window._checks[id].checked = false;
+    const el = document.querySelector(`#tr_${id} input[type=checkbox]`);
+    if (el) el.checked = false;
+    document.getElementById(`tr_${id}`)?.classList.remove('checked');
+  });
+  OBAT_DATA.forEach((_,si) => updateObatBadge(si));
+  updateObatStats(); updateSummaryObat(); window.autoSave();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function setSyncStatus(type, msg) {
+  const dot = document.getElementById('sync-dot');
+  dot.className = 'sync-dot' + (type ? ' ' + type : '');
+  document.getElementById('sync-label').textContent = msg;
+}
+
+// ---- LOCAL STORAGE FALLBACK ----
+window.saveLocal = function() {
+  try {
+    localStorage.setItem('klinik_checks', JSON.stringify(window._checks));
+    localStorage.setItem('klinik_bhp', JSON.stringify(window._bhpChecks));
+    localStorage.setItem('klinik_inv', JSON.stringify(window._invStatus));
+    localStorage.setItem('klinik_pesan', JSON.stringify(window._pesanList));
+    setSyncStatus('ok', 'Simpan lokal ' + new Date().toLocaleTimeString('id'));
+  } catch(e) {}
+};
+
+window.loadLocal = function() {
+  try {
+    const c = localStorage.getItem('klinik_checks');
+    const b = localStorage.getItem('klinik_bhp');
+    const v = localStorage.getItem('klinik_inv');
+    const p = localStorage.getItem('klinik_pesan');
+    if (c) Object.assign(window._checks, JSON.parse(c));
+    if (b) Object.assign(window._bhpChecks, JSON.parse(b));
+    if (v) Object.assign(window._invStatus, JSON.parse(v));
+    if (p) window._pesanList = JSON.parse(p);
+  } catch(e) {}
+};
+
+window.saveNow = function() {
+  window.saveToCloud ? window.saveToCloud() : window.saveLocal();
+};
+
+window.renderAll = function() {
+  renderObatSections();
+  renderBhpSections();
+  renderInvSections();
+  renderPesanHistory();
+};
+
+// ---- SETUP ----
+function goStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById(`setup-step-${i}`).style.display = i===n ? 'block' : 'none';
+    document.getElementById(`step${i}`).className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  });
+  if (n === 3) {
+    const apiKey = document.getElementById('fb-api-key').value.trim();
+    const projId = document.getElementById('fb-project-id').value.trim();
+    if (!apiKey || !projId) { goStep(2); showToast('Isi API Key dan Project ID dulu'); return; }
+    const name = document.getElementById('clinic-name').value.trim() || 'klinik-default';
+    localStorage.setItem('klinik_fb_config', JSON.stringify({ apiKey, projId, name }));
+    window.initFirebase(apiKey, projId, name);
+  }
+}
+
+function skipSetup() {
+  const name = document.getElementById('clinic-name').value.trim();
+  if (name) { document.getElementById('brand-name').textContent = name; localStorage.setItem('klinik_name', name); }
+  window.loadLocal();
+  window.renderAll();
+  setSyncStatus('', 'Mode lokal');
+  document.getElementById('setup-overlay').style.display = 'none';
+  initPesanForm();
+}
+
+function finishSetup() {
+  const cfg = JSON.parse(localStorage.getItem('klinik_fb_config') || '{}');
+  if (cfg.name) document.getElementById('brand-name').textContent = cfg.name;
+  document.getElementById('setup-overlay').style.display = 'none';
+  window.renderAll();
+  initPesanForm();
+}
+
+// ---- INIT ----
+window.addEventListener('DOMContentLoaded', () => {
+  const savedCfg = localStorage.getItem('klinik_fb_config');
+  const savedName = localStorage.getItem('klinik_name');
+  if (savedCfg) {
+    const cfg = JSON.parse(savedCfg);
+    document.getElementById('brand-name').textContent = cfg.name || 'Ceklist Klinik';
+    document.getElementById('setup-overlay').style.display = 'none';
+    window.initFirebase(cfg.apiKey, cfg.projId, cfg.name);
+    window.renderAll();
+    initPesanForm();
+  } else if (savedName) {
+    document.getElementById('clinic-name').value = savedName;
+  }
+});
+</script>
+</body>
+</html>
